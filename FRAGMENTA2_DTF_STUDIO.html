@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0d12">
+<title>FRAGMENTA2 DTF STUDIO</title>
+<style>
+:root{--bg:#090c12;--panel:#121923;--panel2:#192331;--line:#2a394c;--txt:#edf3fa;--muted:#9aabbe;--violet:#9565ff;--cyan:#24d5e6;--green:#36d69a;--orange:#ffbf69}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#243e5a55,transparent),var(--bg);color:var(--txt);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid var(--line);background:#0b1018;position:sticky;top:0;z-index:10}
+.brand{font-size:18px;font-weight:900;letter-spacing:.09em}.brand b{color:var(--cyan)}.tag{font-size:10px;color:var(--muted);letter-spacing:.14em}
+.header-right{display:flex;gap:9px;align-items:center}
+button,.file-button,select,input{font:inherit}button,.file-button{border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--txt);padding:9px 12px;cursor:pointer}button:hover,.file-button:hover{border-color:var(--violet)}button.primary{border:0;background:linear-gradient(100deg,#7146d7,#087f9d);font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}
+.layout{max-width:1750px;margin:auto;padding:16px;display:grid;grid-template-columns:350px minmax(500px,1fr);gap:15px;align-items:start}
+.sidebar{display:grid;gap:11px}.panel{background:linear-gradient(145deg,#151e2a,#101720);border:1px solid var(--line);border-radius:13px;padding:14px;box-shadow:0 8px 28px #0003}.panel h2{margin:0 0 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#bdcadd}
+.field{margin:11px 0}.field label,.labelrow{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;color:#b9c8d8;font-size:12px}.val{color:var(--cyan);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--violet)}input[type=color]{width:100%;height:37px;padding:3px;border:1px solid var(--line);border-radius:8px;background:#101720}input[type=number],select{width:100%;padding:9px;background:#0d141e;color:var(--txt);border:1px solid var(--line);border-radius:8px}
+.check{display:flex;align-items:center;gap:8px;margin:9px 0;color:#d0d9e4;font-size:12px}.check input{accent-color:var(--violet);width:16px;height:16px}
+.row{display:flex;gap:8px}.row>*{flex:1}.btnrow{display:flex;gap:7px}.btnrow>*{flex:1}
+.drop{border:1px dashed #52657c;border-radius:10px;background:#0c141e;padding:18px;text-align:center;color:var(--muted);cursor:pointer}.drop.drag{border-color:var(--cyan);background:#10212a}
+.hint{margin:7px 0 0;color:var(--muted);font-size:11px}.warn{padding:10px;border-radius:9px;border:1px solid #80612e;background:#35281366;color:#f5d69a;font-size:11px}
+.workspace{min-width:0}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.tools{display:flex;gap:7px;align-items:center}.pill{border:1px solid var(--line);border-radius:99px;padding:5px 10px;color:#c0cede;font-size:11px}
+.stage{height:calc(100vh - 155px);min-height:580px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background-color:#202a37;background-image:linear-gradient(45deg,#2a3543 25%,transparent 25%),linear-gradient(-45deg,#2a3543 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#2a3543 75%),linear-gradient(-45deg,transparent 75%,#2a3543 75%);background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+.stage.bg-black{background:#050609}.stage.bg-gray{background:#777}.stage.bg-white{background:#f5f5f5}.stage.bg-custom{background:var(--custom)}
+canvas{position:absolute;left:0;top:0;transform-origin:top left;max-width:none;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 2px;color:var(--muted);font-size:11px}
+#fileInput{display:none}.section-note{font-size:11px;color:#8fa2b8}
+@media(max-width:1000px){.layout{grid-template-columns:320px minmax(400px,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">FRAGMENTA<b>2</b> DTF STUDIO</div><div class="tag">EDITOR DE SEMITONOS · PREPARACIÓN PARA IMPRESIÓN DTF</div></div>
+ <div class="header-right"><span class="pill" id="fileStatus">Sin imagen cargada</span><button id="resetBtn">Restablecer proyecto</button></div>
+</header>
+<main class="layout">
+<aside class="sidebar">
+ <section class="panel">
+  <h2>01 · Imagen</h2>
+  <div class="drop" id="drop">Seleccionar imagen<br><span class="section-note">Arrastra PNG, JPG o WEBP aquí</span></div><input id="fileInput" type="file" accept="image/*">
+  <div class="field"><label>Escalado convencional</label><select id="scale"><option value="1">Original ×1</option><option value="2">Ampliar ×2</option><option value="4">Ampliar ×4</option></select></div>
+  <button class="primary" id="scaleBtn">Aplicar escalado</button>
+  <div class="btnrow" style="margin-top:8px"><button id="fitBtn">Ajustar al lienzo</button><button id="centerBtn">Centrar</button></div>
+  <p class="hint">El escalado convencional interpola píxeles; no inventa detalle como un modelo de IA.</p>
+ </section>
+ <section class="panel">
+  <h2>02 · Edición de semitonos / color</h2>
+  <div class="btnrow"><button id="sampleBtn">Tomar muestra</button><button id="cancelSample">Cancelar</button></div>
+  <div class="field"><label>Color a eliminar</label><input type="color" id="removeColor" value="#ffffff"></div>
+  <div class="field"><label>Fuerza del borrado <span class="val" id="tolVal">50%</span></label><input type="range" id="tolerance" min="0" max="100" value="50"></div>
+  <button class="primary" id="removeBtn">Eliminar color seleccionado</button>
+  <p class="hint">La muestra se toma directamente del lienzo. La fuerza controla la tolerancia del color.</p>
+ </section>
+ <section class="panel">
+  <h2>03 · Motor de semitonos</h2>
+  <label class="check"><input type="checkbox" id="halftone"> Activar semitonos</label>
+  <div class="field"><label>Forma del punto</label><select id="shape"><option value="none">Sin punto</option><option value="round">Punto redondo</option><option value="square">Punto cuadrado</option><option value="line">Rayas</option><option value="oval">Óvalo</option></select></div>
+  <div class="field"><label>Lineatura LPI <span class="val" id="lpiVal">35</span></label><input type="range" id="lpi" min="1" max="100" value="35"></div>
+  <div class="field"><label>Ángulo <span class="val" id="angleVal">45°</span></label><input type="range" id="angle" min="0" max="100" value="45"></div>
+  <div class="field"><label>Color de tinta</label><input type="color" id="ink" value="#000000"></div>
+  <p class="hint">LPI se convierte a separación de celda según el PPI de salida. Ajusta el resultado visualmente antes de exportar.</p>
+ </section>
+ <section class="panel">
+  <h2>04 · Bordes y semitransparencia</h2>
+  <label class="check"><input type="checkbox" id="edgePreview"> Previsualizar posibles bordes blancos / semitransparencias</label>
+  <div class="field"><label>Color de aviso</label><input type="color" id="edgeColor" value="#ff00cc"></div>
+  <label class="check"><input type="checkbox" id="fixAlpha"> Corregir semitransparencias</label>
+  <div class="field"><label>Umbral <span class="val" id="thresholdVal">50%</span></label><input type="range" id="threshold" min="1" max="99" value="50"></div>
+  <p class="hint">La vista de aviso resalta píxeles con alfa parcial. No detecta por sí sola todos los halos blancos opacos.</p>
+ </section>
+ <section class="panel">
+  <h2>05 · Retoque manual</h2>
+  <div class="field"><label>Herramienta</label><select id="brushMode"><option value="erase">Goma · borrar</option><option value="restore">Recuperar · restaurar original</option></select></div>
+  <div class="field"><label>Tamaño del pincel <span class="val" id="brushVal">35 px</span></label><input type="range" id="brushSize" min="2" max="300" value="35"></div>
+  <p class="hint">Pinta sobre la imagen. Recuperar restaura desde la imagen base cargada.</p>
+ </section>
+ <section class="panel">
+  <h2>06 · Fondo de previsualización</h2>
+  <div class="field"><label>Vista de fondo</label><select id="bgMode"><option value="transparent">Transparente / damero</option><option value="black">Negro</option><option value="gray">Gris</option><option value="white">Blanco</option><option value="custom">Color personalizado</option></select></div>
+  <div class="field"><label>Selector de color</label><input type="color" id="customBg" value="#777777"></div>
+  <div class="field"><label>Calidad de previsualización</label><select id="previewQuality"><option value="original">Original</option><option value="max" selected>Máxima calidad</option></select></div>
+  <div class="field"><label>Resolución de salida</label><select id="ppi"><option value="300">300 PPI</option><option value="450">450 PPI</option><option value="600" selected>600 PPI</option></select></div>
+ </section>
+ <section class="panel">
+  <h2>07 · Exportar</h2>
+  <button class="primary" id="pngBtn">Exportar PNG transparente</button>
+  <button id="pdfBtn" style="width:100%;margin-top:8px">Exportar PDF</button>
+  <p class="hint">El PNG guarda los metadatos de resolución. El PDF se crea mediante la ventana de impresión del navegador; elige “Guardar como PDF”.</p>
+ </section>
+ <section class="panel">
+  <h2>08 · Inteligencia artificial</h2>
+  <div class="warn">La IA real requiere cargar modelos de aprendizaje automático (archivos de pesos) y revisar sus licencias. Esta versión no finge tener IA: la eliminación inteligente de fondo y el escalado neuronal x4 quedan pendientes de integrar y probar.</div>
+  <p class="hint">La arquitectura está preparada para añadir modelos ejecutados localmente en el navegador, sin suscripción ni clave de API. Los modelos pueden ocupar cientos de MB y requieren buena memoria y GPU.</p>
+ </section>
+</aside>
+<section class="workspace">
+ <div class="toolbar">
+  <div class="tools"><button id="zoomOut">−</button><span class="pill" id="zoomText">100%</span><button id="zoomIn">+</button><button id="zoomFit">Encajar</button></div>
+  <div class="tools"><button id="undoBtn">Deshacer</button><button id="redoBtn">Rehacer</button><span class="pill">Arrastrar: mover · Rueda: zoom</span></div>
+ </div>
+ <div class="stage" id="stage"><canvas id="canvas"></canvas></div>
+ <div class="status"><span id="dimensions">Selecciona una imagen para comenzar.</span><span id="message">Listo · procesamiento local en el navegador</span></div>
+</section>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true}),stage=$('stage');
+let source=null,base=null,work=null,undo=[],redo=[],zoom=1,offset={x:0,y:0},pan=null,painting=false,sampling=false,lastPoint=null;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function msg(t){$('message').textContent=t}
+function cloneImage(im){return new ImageData(new Uint8ClampedArray(im.data),im.width,im.height)}
+function saveUndo(){if(!work)return;undo.push(cloneImage(work));if(undo.length>25)undo.shift();redo=[]}
+function updateMeta(){if(!work)return;$('dimensions').textContent=`${work.width} × ${work.height} px · ${$('ppi').value} PPI`;$('fileStatus').textContent=`${work.width} × ${work.height}`}
+function setView(){canvas.style.transform=`translate(${offset.x}px,${offset.y}px) scale(${zoom})`;$('zoomText').textContent=Math.round(zoom*100)+'%'}
+function fit(){if(!work)return;const r=stage.getBoundingClientRect();zoom=Math.min((r.width-60)/work.width,(r.height-60)/work.height,1);zoom=Math.max(.03,zoom);offset.x=(r.width-work.width*zoom)/2;offset.y=(r.height-work.height*zoom)/2;setView()}
+function showWork(){if(!work)return;canvas.width=work.width;canvas.height=work.height;ctx.putImageData(work,0,0);setView();updateMeta()}
+function load(file){if(!file||!file.type.startsWith('image/'))return msg('Selecciona una imagen válida.');const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);source=c.getContext('2d').getImageData(0,0,c.width,c.height);base=cloneImage(source);work=cloneImage(source);undo=[];redo=[];showWork();fit();URL.revokeObjectURL(url);msg('Imagen cargada. Original conservado.');};im.onerror=()=>msg('No se pudo abrir el archivo.');im.src=url}
+$('drop').onclick=()=>$('fileInput').click();$('fileInput').onchange=e=>load(e.target.files[0]);
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('drag')};$('drop').ondragleave=()=>$('drop').classList.remove('drag');$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('drag');load(e.dataTransfer.files[0])};
+function halftone(input){if(!$('halftone').checked||$('shape').value==='none')return cloneImage(input);const w=input.width,h=input.height,out=new ImageData(w,h),p=input.data,q=out.data,ppi=+$('ppi').value,lpi=+$('lpi').value,cell=Math.max(1.5,ppi/lpi),a=+$('angle').value*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),ink=rgb($('ink').value),shape=$('shape').value;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=(y*w+x)*4,alpha=p[i+3];if(!alpha)continue;let u=x*cs+y*sn,v=-x*sn+y*cs,fu=u/cell-Math.floor(u/cell)-.5,fv=v/cell-Math.floor(v/cell)-.5,lum=(.2126*p[i]+.7152*p[i+1]+.0722*p[i+2])/255,dark=1-lum,on=false;
+ if(shape==='round')on=Math.hypot(fu,fv)<Math.sqrt(dark/Math.PI);else if(shape==='square')on=Math.max(Math.abs(fu),Math.abs(fv))<Math.sqrt(dark)/2;else if(shape==='oval')on=Math.hypot(fu*1.6,fv/1.6)<Math.sqrt(dark/Math.PI);else if(shape==='line')on=Math.abs(fv)<dark*.5;
+ if(on){q[i]=ink[0];q[i+1]=ink[1];q[i+2]=ink[2];q[i+3]=alpha}
+ }return out}
+function renderPreview(){if(!work)return;let im=cloneImage(work),p=im.data;
+ if($('fixAlpha').checked){let t=+$('threshold').value/100*255;for(let i=3;i<p.length;i+=4)p[i]=p[i]<t?0:255}
+ im=halftone(im);p=im.data;
+ if($('edgePreview').checked){let c=rgb($('edgeColor').value);for(let i=0;i<p.length;i+=4)if(p[i+3]>0&&p[i+3]<255){p[i]=c[0];p[i+1]=c[1];p[i+2]=c[2];p[i+3]=255}}
+ ctx.putImageData(im,0,0);updateMeta()}
+function commit(){renderPreview()}
+function applyColorRemoval(){if(!work)return msg('Carga una imagen primero.');saveUndo();let p=work.data,c=rgb($('removeColor').value),tol=+$('tolerance').value/100*441.67;if(tol===0)return msg('Sube la fuerza del borrado para eliminar colores similares.');for(let i=0;i<p.length;i+=4){let d=Math.hypot(p[i]-c[0],p[i+1]-c[1],p[i+2]-c[2]);if(d<tol){let keep=clamp(d/tol,0,1);p[i+3]=Math.round(p[i+3]*keep)}}renderPreview();msg('Color seleccionado eliminado.')}
+$('removeBtn').onclick=applyColorRemoval;
+function sampleMode(v){sampling=v;canvas.style.cursor=v?'crosshair':'grab';msg(v?'Haz clic sobre el color que quieres muestrear.':'Muestreo cancelado.')}
+$('sampleBtn').onclick=()=>sampleMode(true);$('cancelSample').onclick=()=>sampleMode(false);
+function canvasPoint(e){const r=canvas.getBoundingClientRect();return{x:Math.floor((e.clientX-r.left)/zoom),y:Math.floor((e.clientY-r.top)/zoom)}}
+function paint(e){const pt=canvasPoint(e),radius=+$('brushSize').value/2,mode=$('brushMode').value;for(let y=Math.max(0,Math.floor(pt.y-radius));y<Math.min(work.height,Math.ceil(pt.y+radius));y++)for(let x=Math.max(0,Math.floor(pt.x-radius));x<Math.min(work.width,Math.ceil(pt.x+radius));x++){if((x-pt.x)**2+(y-pt.y)**2>radius*radius)continue;let i=(y*work.width+x)*4;if(mode==='erase')work.data[i+3]=0;else work.data.set(base.data.subarray(i,i+4),i)}ctx.putImageData(work,0,0)}
+canvas.addEventListener('pointerdown',e=>{if(!work)return;canvas.setPointerCapture(e.pointerId);if(sampling){let pt=canvasPoint(e);if(pt.x>=0&&pt.y>=0&&pt.x<work.width&&pt.y<work.height){let i=(pt.y*work.width+pt.x)*4;$('removeColor').value='#'+[work.data[i],work.data[i+1],work.data[i+2]].map(v=>v.toString(16).padStart(2,'0')).join('');sampleMode(false);msg('Color muestreado.')}return}
+ if(e.button===1||e.button===2||e.altKey){pan={x:e.clientX-offset.x,y:e.clientY-offset.y};return}
+ if(e.button===0){saveUndo();painting=true;paint(e)}});
+canvas.addEventListener('pointermove',e=>{if(pan){offset.x=e.clientX-pan.x;offset.y=e.clientY-pan.y;setView()}else if(painting)paint(e)});
+canvas.addEventListener('pointerup',()=>{pan=null;if(painting){painting=false;renderPreview();msg('Retoque aplicado.')}});canvas.addEventListener('pointercancel',()=>{pan=null;painting=false});
+stage.addEventListener('wheel',e=>{if(!work)return;e.preventDefault();const old=zoom,r=stage.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;zoom=clamp(zoom*(e.deltaY<0?1.12:.89),.03,10);offset.x=mx-(mx-offset.x)*zoom/old;offset.y=my-(my-offset.y)*zoom/old;setView()},{passive:false});
+$('zoomIn').onclick=()=>{zoom=clamp(zoom*1.2,.03,10);setView()};$('zoomOut').onclick=()=>{zoom=clamp(zoom/1.2,.03,10);setView()};$('zoomFit').onclick=$('fitBtn').onclick=fit;$('centerBtn').onclick=()=>{if(work){const r=stage.getBoundingClientRect();offset={x:(r.width-work.width*zoom)/2,y:(r.height-work.height*zoom)/2};setView()}};
+$('undoBtn').onclick=()=>{if(!undo.length)return;redo.push(cloneImage(work));work=undo.pop();renderPreview();msg('Último cambio deshecho.')};$('redoBtn').onclick=()=>{if(!redo.length)return;undo.push(cloneImage(work));work=redo.pop();renderPreview();msg('Cambio recuperado.')};
+$('scaleBtn').onclick=()=>{if(!work)return msg('Carga una imagen primero.');let factor=+$('scale').value,w=work.width*factor,h=work.height*factor;if(w*h>60000000)return msg('La ampliación superaría 60 megapíxeles.');saveUndo();const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';const temp=document.createElement('canvas');temp.width=work.width;temp.height=work.height;temp.getContext('2d').putImageData(work,0,0);x.drawImage(temp,0,0,w,h);work=x.getImageData(0,0,w,h);base=cloneImage(work);showWork();fit();renderPreview();msg(`Escalado convencional ×${factor} aplicado.`)};
+['halftone','shape','lpi','angle','ink','edgePreview','edgeColor','fixAlpha','threshold','ppi'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='lpi')$('lpiVal').textContent=$('lpi').value;if(id==='angle')$('angleVal').textContent=$('angle').value+'°';if(id==='threshold')$('thresholdVal').textContent=$('threshold').value+'%';renderPreview()}));
+$('tolerance').oninput=()=>$('tolVal').textContent=$('tolerance').value+'%';$('brushSize').oninput=()=>$('brushVal').textContent=$('brushSize').value+' px';
+$('bgMode').onchange=()=>{stage.className='stage'+($('bgMode').value==='transparent'?'':' bg-'+$('bgMode').value);if($('bgMode').value==='custom')stage.style.setProperty('--custom',$('customBg').value)};
+$('customBg').oninput=()=>stage.style.setProperty('--custom',$('customBg').value);
+function outputImage(){let im=cloneImage(work),p=im.data;if($('fixAlpha').checked){let t=+$('threshold').value/100*255;for(let i=3;i<p.length;i+=4)p[i]=p[i]<t?0:255}return halftone(im)}
+function crc32(data){let table=crc32.table||(crc32.table=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0}));let c=0xffffffff;for(let b of data)c=table[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}
+function pngWithPpi(buffer,ppi){const b=new Uint8Array(buffer),ppm=Math.round(ppi/0.0254),chunk=new Uint8Array(21),v=new DataView(chunk.buffer);v.setUint32(0,9);chunk.set([112,72,89,115],4);v.setUint32(8,ppm);v.setUint32(12,ppm);chunk[16]=1;v.setUint32(17,crc32(chunk.subarray(4,17)));const out=new Uint8Array(b.length+21);out.set(b.subarray(0,33));out.set(chunk,33);out.set(b.subarray(33),54);return out}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+$('pngBtn').onclick=()=>{if(!work)return msg('Carga una imagen primero.');const im=outputImage(),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0);c.toBlob(async blob=>{if(!blob)return msg('No se pudo generar PNG.');const result=pngWithPpi(await blob.arrayBuffer(),+$('ppi').value);download(new Blob([result],{type:'image/png'}),`fragmenta2-dtf-${$('ppi').value}ppi.png`);msg('PNG transparente exportado con metadatos PPI.')},'image/png')};
+$('pdfBtn').onclick=()=>{if(!work)return msg('Carga una imagen primero.');const im=outputImage(),c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0);const url=c.toDataURL('image/png'),ppi=+$('ppi').value,w=im.width/ppi,h=im.height/ppi,win=window.open('','_blank');if(!win)return msg('Permite las ventanas emergentes para crear el PDF.');win.document.write(`<!doctype html><html><head><title>FRAGMENTA2 DTF PDF</title><style>@page{size:${w}in ${h}in;margin:0}html,body{margin:0;padding:0}img{display:block;width:${w}in;height:${h}in}</style></head><body><img src="${url}" onload="setTimeout(()=>window.print(),300)"></body></html>`);win.document.close();msg('Se abrió la ventana de impresión. Selecciona Guardar como PDF.')};
+$('resetBtn').onclick=()=>{if(!base)return;saveUndo();work=cloneImage(base);renderPreview();fit();msg('Proyecto restablecido a la imagen base actual.')};
+window.addEventListener('resize',()=>{if(work)fit()});
+})();
+</script>
+</body>
+</html>
